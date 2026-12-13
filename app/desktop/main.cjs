@@ -83,8 +83,13 @@ async function stopBackend() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); if (!hidden) { win.show(); win.focus(); } } });
-  app.on('activate', () => { if (win && !hidden) { win.show(); win.focus(); } });
+  const reveal = () => { if (win) { if (win.isMinimized()) win.restore(); if (!hidden) { win.show(); win.focus(); } } };
+  app.on('open-url', (event, url) => {
+    event.preventDefault();
+    if (typeof url === 'string' && url.startsWith('humanizer://')) reveal();
+  });
+  app.on('second-instance', reveal);
+  app.on('activate', reveal);
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', event => {
     if (stopped) return;

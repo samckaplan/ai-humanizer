@@ -18,5 +18,12 @@
   <key>LSUIElement</key>                 <false/>
   <key>NSHighResolutionCapable</key>     <true/>
   <key>NSHumanReadableCopyright</key>    <string>Apache-2.0 · runs llama.cpp (MIT)</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>       <string>__BUNDLE_ID__</string>
+      <key>CFBundleURLSchemes</key>    <array><string>humanizer</string></array>
+    </dict>
+  </array>
 </dict>
 </plist>

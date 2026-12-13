@@ -1,0 +1,10 @@
+{
+  "id": "humanizer",
+  "name": "Humanizer",
+  "entry": "humanizer.sh",
+  "refreshSeconds": 15,
+  "timeoutSeconds": 5,
+  "render": "both",
+  "urlScheme": "humanizer",
+  "permissions": { "network": true }
+}
