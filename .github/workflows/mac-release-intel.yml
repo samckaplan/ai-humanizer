@@ -11,6 +11,7 @@ defaults:
 jobs:
   macos:
     runs-on: macos-15-intel
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -37,11 +38,6 @@ jobs:
           lipo desktop/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron -verify_arch arm64
           python3 -m venv "$RUNNER_TEMP/dmgbuild-env"
           "$RUNNER_TEMP/dmgbuild-env/bin/python" -m pip install dmgbuild==1.6.7
-          export HUMANIZER_DMGBUILD="$RUNNER_TEMP/dmgbuild-env/bin/dmgbuild"
-          # The updater fixture still substitutes the old version placeholder.
-          sed -i '' 's/__SHORT_VERSION__/__VERSION__/g; s/__BUNDLE_VERSION__/__VERSION__/g' packaging/macos/Info.plist
-          bash devtools/update_e2e.sh
-          git restore -- packaging/macos/Info.plist
           HUMANIZER_DMGBUILD="$RUNNER_TEMP/dmgbuild-env/bin/dmgbuild" bash packaging/macos/build_app.sh 0.6.0
           lipo dist/mac/Humanizer.app/Contents/Resources/backend/humanizer-server -verify_arch arm64
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
