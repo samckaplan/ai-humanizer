@@ -33,13 +33,13 @@ jobs:
         run: |
           npm_config_arch=arm64 npm ci --prefix desktop
           npm_config_arch=arm64 node desktop/node_modules/electron/install.js
-          lipo -verify_arch arm64 desktop/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+          lipo desktop/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron -verify_arch arm64
           python3 -m venv "$RUNNER_TEMP/dmgbuild-env"
           "$RUNNER_TEMP/dmgbuild-env/bin/python" -m pip install dmgbuild==1.6.7
           export HUMANIZER_DMGBUILD="$RUNNER_TEMP/dmgbuild-env/bin/dmgbuild"
           bash devtools/update_e2e.sh
           HUMANIZER_DMGBUILD="$RUNNER_TEMP/dmgbuild-env/bin/dmgbuild" bash packaging/macos/build_app.sh 0.6.0
-          lipo -verify_arch arm64 dist/mac/Humanizer.app/Contents/Resources/backend/humanizer-server
+          lipo dist/mac/Humanizer.app/Contents/Resources/backend/humanizer-server -verify_arch arm64
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: macos
