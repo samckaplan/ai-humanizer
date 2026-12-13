@@ -1,0 +1,47 @@
+name: macOS Intel CI and Apple Silicon packaging
+on:
+  push:
+    branches: [ci/mac-intel-release-0.6.0]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+    working-directory: app
+jobs:
+  macos:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 26a729b501d2f1f63b2c75faa029b4fd98d0b994
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.2'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+      - name: Run macOS CI with mocks
+        run: |
+          go vet ./...
+          go test -race ./...
+          node --test devtools/*.test.mjs devtools/webtest.mjs
+          node devtools/webtest_update.mjs
+          (cd .. && python3 -m unittest discover -s tests -q)
+          bash devtools/e2e.sh
+      - name: Cross-build and verify Apple Silicon DMG
+        run: |
+          npm_config_arch=arm64 npm ci --prefix desktop
+          npm_config_arch=arm64 node desktop/node_modules/electron/install.js
+          lipo -verify_arch arm64 desktop/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+          python3 -m venv "$RUNNER_TEMP/dmgbuild-env"
+          "$RUNNER_TEMP/dmgbuild-env/bin/python" -m pip install dmgbuild==1.6.7
+          export HUMANIZER_DMGBUILD="$RUNNER_TEMP/dmgbuild-env/bin/dmgbuild"
+          bash devtools/update_e2e.sh
+          HUMANIZER_DMGBUILD="$RUNNER_TEMP/dmgbuild-env/bin/dmgbuild" bash packaging/macos/build_app.sh 0.6.0
+          lipo -verify_arch arm64 dist/mac/Humanizer.app/Contents/Resources/backend/humanizer-server
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: macos
+          path: app/dist/Humanizer-0.6.0-macos-arm64.dmg
+          if-no-files-found: error
