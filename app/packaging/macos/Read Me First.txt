@@ -1,0 +1,24 @@
+HUMANIZER FOR MAC
+
+INSTALL
+Drag Humanizer.app onto the Applications folder beside it.
+Eject the disk image, then open Humanizer from Applications.
+Humanizer opens its own native app window, with a Dock icon and app menu.
+Closing the window or quitting also stops its private background service.
+
+LOCAL OLLAMA
+Install Ollama from https://ollama.com/download and enable its local-only mode.
+Launch Humanizer and copy a preset’s installation command into Terminal. Once
+the model is installed, select Refresh models, then Use model.
+For a terminal-managed Ollama service, start it with OLLAMA_NO_CLOUD=1 ollama serve.
+Open Humanizer 4B is the smaller default recommendation. Original Humanizer 12B
+supports English and Chinese. The editor estimates usable context from RAM,
+model size, and Ollama metadata. Large drafts use the whole window when possible.
+
+MACOS FIRST LAUNCH
+This local build is ad-hoc signed, not Apple-notarized.
+macOS can block first launch. No security settings are changed by this installer.
+Apple's instructions explain the first-launch choice:
+https://support.apple.com/en-us/102445
+
+Requires Apple silicon and macOS 13.3 or newer.

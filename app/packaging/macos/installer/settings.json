@@ -1,0 +1,34 @@
+{
+  "title": "Humanizer",
+  "background": "background.tiff",
+  "icon-size": 96,
+  "text-size": 13,
+  "window": {
+    "position": {
+      "x": 160,
+      "y": 120
+    },
+    "size": {
+      "width": 800,
+      "height": 520
+    }
+  },
+  "format": "UDZO",
+  "filesystem": "HFS+",
+  "contents": [
+    {
+      "x": 220,
+      "y": 272,
+      "type": "file",
+      "path": "Humanizer.app",
+      "name": "Humanizer.app"
+    },
+    {
+      "x": 580,
+      "y": 272,
+      "type": "link",
+      "path": "/Applications",
+      "name": "Applications"
+    }
+  ]
+}

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Humanizer</title>
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/update.css">
+<script src="js/boot.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-mark" viewBox="0 0 40 24"><path d="M2 12 H15 C19 12 19.5 4.5 23.5 4.5 C27.5 4.5 26 19.5 30.5 19.5 C34.5 19.5 33.5 9 38 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.2h3.2M12 8v4.3l2.8 1.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 11h6M9 14.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m4.5 15.5 9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H7l-2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 11l5 5M12 18h7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-diff" viewBox="0 0 24 24"><rect x="3.5" y="6" width="9" height="5" rx="1.5" fill="currentColor" opacity=".35"/><path d="M3.5 16.5h7M14 8.5h6.5M14 16.5h6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8M7.2 6.6a7 7 0 1 0 9.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.2l2 2H19a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-10Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h15M4 15h15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M13.5 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5l-5-5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.5 3.5v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".22"/><path d="M12 4.5a7.5 7.5 0 0 1 7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-update" viewBox="0 0 24 24"><path d="M12 4v10.5M7.6 10.2 12 14.6l4.4-4.4M5 15.5v2A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3.5v4M15 3.5v4M6.5 7.5h11v3.2a5.5 5.5 0 0 1-11 0V7.5ZM12 16.2v4.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7V7M7 7l.8 11.3c.1.8.7 1.2 1.5 1.2h5.4c.8 0 1.4-.4 1.5-1.2L17 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <a class="brand" href="./" aria-label="Humanizer">
+    <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+    <span class="brand-word">humanizer</span>
+    <span class="brand-tag" id="brand-tag"></span>
+  </a>
+  <div class="bar-right">
+    <button class="upd-chip" id="upd-chip" type="button" aria-haspopup="dialog" hidden>
+      <span class="upd-chip-dot" aria-hidden="true"></span><span class="upd-chip-text" id="upd-chip-text"></span>
+    </button>
+    <button class="status" id="status" type="button" aria-haspopup="dialog" aria-expanded="false">
+      <span class="dot" aria-hidden="true"></span><span id="status-text">…</span>
+    </button>
+    <button class="icon-btn" id="btn-history" type="button" data-i18n-attr="title:history.title;aria-label:history.title"><svg><use href="#i-history"/></svg></button>
+    <button class="icon-btn" id="btn-theme" type="button" data-i18n-attr="title:theme.toggle;aria-label:theme.toggle"><svg class="only-light"><use href="#i-moon"/></svg><svg class="only-dark"><use href="#i-sun"/></svg></button>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="zh">中</button><button type="button" data-lang="en">EN</button>
+    </div>
+    <button class="icon-btn" id="btn-menu" type="button" aria-haspopup="dialog" data-i18n-attr="title:menu.title;aria-label:menu.title"><svg><use href="#i-more"/></svg></button>
+  </div>
+</header>
+
+<!-- 模型面板(点状态灯或 … 打开) -->
+<div class="pop" id="pop" role="dialog" aria-modal="false" hidden>
+  <dl class="pop-grid">
+    <dt data-i18n="menu.model">模型</dt><dd id="pi-model">—</dd>
+    <dt data-i18n="menu.engine">引擎</dt><dd id="pi-engine">—</dd>
+    <dt data-i18n="menu.device">设备</dt><dd id="pi-device">—</dd>
+    <dt data-i18n="menu.memory">内存</dt><dd id="pi-ram">—</dd>
+    <dt data-i18n="menu.context">上下文</dt><dd id="pi-ctx">—</dd>
+    <dt data-i18n="menu.paths">存储位置</dt><dd id="pi-paths">—</dd>
+    <dt data-i18n="upd.versionLabel">版本</dt><dd id="pi-version">—</dd>
+  </dl>
+  <div class="pop-actions">
+    <button class="row-btn" id="pa-tier" type="button"><svg><use href="#i-layers"/></svg><span data-i18n="menu.changeTier">更换模型档位</span></button>
+    <button class="row-btn" id="pa-paths" type="button"><svg><use href="#i-folder"/></svg><span data-i18n="menu.changePaths">更改存储位置</span></button>
+    <button class="row-btn" id="pa-reveal" type="button"><svg><use href="#i-folder"/></svg><span data-i18n="menu.reveal">打开模型文件夹</span></button>
+    <button class="row-btn" id="pa-restart" type="button"><svg><use href="#i-redo"/></svg><span data-i18n="menu.restart">重启引擎</span></button>
+    <button class="row-btn" id="pa-external" type="button"><svg><use href="#i-plug"/></svg><span data-i18n="ext.menu">外部模型服务</span><span class="row-badge ext-badge" id="pa-external-badge" data-i18n="ext.on" hidden>已开启</span></button>
+    <button class="row-btn" id="pa-update" type="button"><svg><use href="#i-update"/></svg><span data-i18n="upd.menu">检查更新</span><span class="row-badge" id="pa-update-badge" hidden></span></button>
+    <button class="row-btn danger" id="pa-quit" type="button"><svg><use href="#i-power"/></svg><span data-i18n="menu.quit">退出 Humanizer</span></button>
+  </div>
+  <p class="pop-foot" id="pi-idle"></p>
+</div>
+
+<main id="main">
+
+  <section id="ollama-setup" class="ollama-setup" aria-labelledby="ollama-title" hidden>
+    <div class="ollama-intro">
+      <h1 id="ollama-title" data-i18n="ollama.title">Choose a Humanizer</h1>
+      <p data-i18n="ollama.lede">Ollama runs the rewrite on this Mac. Context adjusts to your memory and draft.</p>
+    </div>
+    <div class="ollama-panel">
+      <p id="ollama-message" class="ollama-message" role="status"></p>
+      <div id="ollama-models" class="ollama-models"></div>
+      <div class="ollama-actions">
+        <button class="btn ghost" id="ollama-refresh" type="button" data-i18n="ollama.refresh">Refresh models</button>
+        <button class="btn ghost" id="ollama-back" type="button" data-i18n="ollama.back" hidden>Back to draft</button>
+        <a href="https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features" target="_blank" rel="noopener noreferrer" data-i18n="ollama.help">Ollama setup</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 首次运行 / 下载 / 出错 ───────── -->
+  <section class="setup" id="view-setup" hidden>
+    <div class="setup-copy">
+      <p class="eyebrow" data-i18n="setup.eyebrow">首次使用</p>
+      <h1 class="display" id="setup-title"></h1>
+      <p class="lede" data-i18n="setup.lede">一次下载，之后完全离线运行。你的文字只在这台电脑上处理，不经过任何服务器。</p>
+      <div class="setup-providers" role="group" data-i18n-attr="aria-label:setup.providers">
+        <button class="setup-provider" type="button" data-setup-provider="huggingface"><b>Hugging Face</b><small data-i18n="setup.hfChoice">Default · install Humanizer 12B</small></button>
+        <button class="setup-provider" type="button" data-setup-provider="ollama"><b>Ollama</b><small data-i18n="setup.localChoice">Connect your local server</small></button>
+        <button class="setup-provider" type="button" data-setup-provider="lmstudio"><b>LM Studio</b><small data-i18n="setup.localChoice">Connect your local server</small></button>
+        <button class="setup-provider" type="button" data-setup-provider="openrouter"><b>OpenRouter</b><small data-i18n="setup.cloudChoice">Free cloud models · your API key</small></button>
+      </div>
+      <ul class="facts">
+        <li><b>12B</b><span data-i18n="setup.fact1">参数的改写模型</span></li>
+        <li><b>中 / EN</b><span data-i18n="setup.fact2">中文英文都能改</span></li>
+        <li><b data-i18n="setup.fact3b">离线</b><span data-i18n="setup.fact3">装好后不用联网</span></li>
+      </ul>
+    </div>
+
+    <div class="card" id="setup-card">
+      <!-- 选档 -->
+      <div class="pane" data-pane="choose">
+        <p class="sysline" id="sysline"></p>
+        <p class="setup-notice ext-paths-note" id="ext-paths-note" data-i18n="paths.extNote" hidden>正在用外部模型服务：这里只改存储位置，自带引擎不会启动。要换回自带模型，先在右上角「…」→ 外部模型服务里关掉。</p>
+        <p class="setup-notice" id="setup-notice" hidden></p>
+        <div class="tiers" id="tiers" role="radiogroup"></div>
+        <label class="field">
+          <span data-i18n="setup.source">下载源</span>
+          <select id="endpoint"></select>
+        </label>
+
+        <!-- 存储位置:默认在系统盘,可以改到别的盘(数据目录、模型目录各一个) -->
+        <details class="paths" id="paths">
+          <summary>
+            <span data-i18n="paths.title">存储位置</span>
+            <span class="paths-hint" id="paths-hint"></span>
+          </summary>
+          <div class="path-row">
+            <label class="path-label" for="path-data" data-i18n="paths.data">运行目录</label>
+            <input class="path-input" id="path-data" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+            <button class="btn ghost path-btn" id="pick-data" type="button"><svg aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="paths.browse">更改…</span></button>
+          </div>
+          <div class="path-row">
+            <label class="path-label" for="path-model" data-i18n="paths.model">模型目录</label>
+            <input class="path-input" id="path-model" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off">
+            <button class="btn ghost path-btn" id="pick-model" type="button"><svg aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="paths.browse">更改…</span></button>
+          </div>
+          <p class="fine" id="paths-note"></p>
+          <div class="paths-actions">
+            <label class="movebox"><input type="checkbox" id="path-move"><span data-i18n="paths.move">把已下载的模型一起搬过去</span></label>
+            <button class="btn ghost" id="paths-reset" type="button" data-i18n="paths.reset">恢复默认</button>
+            <button class="btn primary" id="paths-save" type="button" data-i18n="paths.save">保存位置</button>
+          </div>
+        </details>
+
+        <button class="cta" id="btn-download" type="button"><span id="cta-text"></span><svg><use href="#i-arrow"/></svg></button>
+        <button class="btn ghost back" id="btn-back" type="button" hidden data-i18n="setup.back">返回</button>
+        <p class="fine" id="setup-fine" data-i18n="setup.fine">模型存在本机的应用数据目录里，可以随时删掉。断网、关页面都能续传。</p>
+        <button class="btn ghost ext-link" id="btn-setup-external" type="button"><svg aria-hidden="true"><use href="#i-plug"/></svg><span data-i18n="ext.setupLink">已经在用 LM Studio 等本地模型服务？接入外部服务</span></button>
+      </div>
+
+      <!-- 下载 / 校验 / 装载 -->
+      <div class="pane" data-pane="progress" hidden>
+        <div class="prog-head">
+          <span class="eyebrow" id="prog-stage"></span>
+          <span class="mono dim" id="prog-file"></span>
+        </div>
+        <div class="prog-pct" id="prog-pct">0<small>%</small></div>
+        <svg class="squiggle" id="squiggle" preserveAspectRatio="none" aria-hidden="true">
+          <line class="sq-track" x1="0" x2="100%" y1="50%" y2="50%"/>
+          <path class="sq-fill" id="sq-fill"/>
+        </svg>
+        <p class="prog-stats mono" id="prog-stats">&nbsp;</p>
+        <div class="prog-actions">
+          <button class="btn" id="btn-pause" type="button"></button>
+          <button class="btn ghost" id="btn-rechoose" type="button" data-i18n="setup.rechoose">换一档</button>
+        </div>
+        <p class="fine" id="prog-note"></p>
+      </div>
+
+      <!-- 出错 -->
+      <div class="pane" data-pane="error" hidden>
+        <p class="eyebrow err" data-i18n="err.eyebrow">出了点问题</p>
+        <h2 class="err-title" id="err-title"></h2>
+        <p class="err-msg" id="err-msg"></p>
+        <details class="err-detail" id="err-detail-wrap"><summary data-i18n="err.detail">技术细节</summary><pre id="err-detail"></pre></details>
+        <div class="prog-actions">
+          <button class="btn primary" id="btn-retry" type="button" data-i18n="err.retry">重试</button>
+          <button class="btn ghost" id="btn-err-choose" type="button" data-i18n="setup.rechoose">换一档</button>
+          <button class="btn ghost" id="btn-err-logs" type="button" data-i18n="err.logs">打开日志文件夹</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 编辑器 ───────── -->
+  <section class="editor" id="view-editor" hidden>
+    <article class="sheet" id="sheet-draft">
+      <header class="sheet-head">
+        <span class="idx">01</span>
+        <h2 class="sheet-title" data-i18n="draft.title">草稿</h2>
+        <span class="sheet-sub" data-i18n="draft.sub">AI 写的原稿</span>
+        <span class="meta mono" id="draft-count"></span>
+      </header>
+      <div class="sheet-body">
+        <div class="textview" id="draft-marks" aria-hidden="true"></div>
+        <textarea id="draft" spellcheck="false" data-i18n-attr="placeholder:draft.placeholder;aria-label:draft.title"></textarea>
+        <div class="samples" id="samples" hidden>
+          <span data-i18n="draft.try">没有草稿？试试示例</span>
+          <span id="sample-btns"></span>
+        </div>
+        <button class="fact-pop" id="btn-create-fact" type="button" hidden data-i18n-attr="title:facts.createHelp"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="facts.create">原样保留</span></button>
+        <div class="dropzone" id="dropzone" hidden>
+          <span class="dz-icon"><svg><use href="#i-import"/></svg></span>
+          <span class="dz-title" data-i18n="draft.drop">松开即可导入</span>
+          <span class="dz-sub mono">.docx · .pdf</span>
+        </div>
+      </div>
+      <p class="draft-note" id="draft-long" role="note" hidden><svg aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="draft.long">草稿较长，会自动分段改写。长文档更容易出现事实偏差，建议检查结果，或让 AI 把改错的地方纠正一下。</span></p>
+      <div class="factbar" id="facts-panel" hidden>
+        <span class="factbar-label" data-i18n-attr="title:facts.help"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="facts.title">原样保留</span><span class="factbar-count mono" id="facts-count"></span></span>
+        <p class="factbar-hint" id="facts-hint" data-i18n="facts.hint">在草稿里选中名字、数字、引文或术语，点「原样保留」，改写时一字不改。</p>
+        <ul class="factbar-list" id="facts-list" data-i18n-attr="aria-label:facts.title"></ul>
+      </div>
+      <footer class="sheet-foot">
+        <input id="document-file" type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+        <button class="tool" id="btn-paste" type="button"><svg><use href="#i-paste"/></svg><span data-i18n="draft.paste">粘贴</span></button>
+        <button class="tool" id="btn-upload" type="button" data-i18n-attr="title:draft.uploadHelp"><svg><use href="#i-import"/></svg><span data-i18n="draft.upload">导入</span></button>
+        <button class="tool" id="btn-clear" type="button"><svg><use href="#i-eraser"/></svg><span data-i18n="draft.clear">清空</span></button>
+        <span class="grow"></span>
+        <span class="legend" id="legend-fact" hidden><i class="sw fact-sw"></i><span data-i18n="facts.title">原样保留</span></span>
+        <span class="legend" id="legend-del" hidden><i class="sw del-sw"></i><span data-i18n="diff.removed">被改掉的</span></span>
+      </footer>
+    </article>
+
+    <div class="rail">
+      <button class="go" id="btn-go" type="button" disabled>
+        <span class="go-ring" aria-hidden="true"></span>
+        <svg class="go-arrow"><use href="#i-arrow"/></svg>
+        <svg class="go-stop"><use href="#i-stop"/></svg>
+      </button>
+      <span class="go-label" id="go-label" data-i18n="go.label">改写</span>
+      <kbd class="go-kbd" id="go-kbd">⌘ ↵</kbd>
+    </div>
+
+    <article class="sheet" id="sheet-out">
+      <header class="sheet-head">
+        <span class="idx">02</span>
+        <h2 class="sheet-title" data-i18n="out.title">改写</h2>
+        <span class="sheet-sub" data-i18n="out.sub">像人写的</span>
+        <span class="meta mono" id="out-count"></span>
+        <button class="tool toggle head-toggle" id="btn-diff" type="button" aria-pressed="true"><svg><use href="#i-diff"/></svg><span data-i18n="out.diff">显示改动</span></button>
+      </header>
+      <div class="sheet-body" id="out-body">
+        <div class="document-progress" id="document-progress" hidden>
+          <div class="dp-row">
+            <p id="document-status" role="status" aria-live="polite"></p>
+            <button class="tool" id="btn-document-resume" type="button" hidden><svg><use href="#i-arrow"/></svg><span data-i18n="document.resume">继续改写</span></button>
+            <button class="tool" id="btn-document-restart" type="button" hidden><svg><use href="#i-redo"/></svg><span data-i18n="document.restart">重新开始</span></button>
+          </div>
+          <progress id="document-meter" value="0" max="1" data-i18n-attr="aria-label:document.progress"></progress>
+        </div>
+        <div class="notice" id="out-notice" hidden></div>
+        <div class="textview" id="output" aria-live="polite"></div>
+        <div class="empty" id="out-empty">
+          <svg class="empty-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+          <p class="empty-title" data-i18n="out.empty">改写会出现在这里</p>
+          <p class="empty-sub" id="out-empty-sub"></p>
+        </div>
+      </div>
+      <footer class="sheet-foot">
+        <button class="chip" id="chip-numbers" type="button" hidden></button>
+        <span class="legend" id="out-facts" hidden><i class="sw fact-sw"></i><span id="out-facts-text"></span></span>
+        <span class="mono dim small stats" id="out-stats"></span>
+        <span class="grow"></span>
+        <button class="tool" id="btn-regen" type="button" disabled><svg><use href="#i-redo"/></svg><span data-i18n="out.regen">重新生成</span></button>
+        <button class="tool" id="btn-download-text" type="button" disabled data-i18n-attr="title:document.downloadHelp"><svg><use href="#i-update"/></svg><span data-i18n="document.download">下载</span></button>
+        <button class="tool solid" id="btn-copy" type="button" disabled><svg><use href="#i-copy"/></svg><span data-i18n="out.copy">复制</span></button>
+      </footer>
+    </article>
+  </section>
+</main>
+
+<!-- 历史 -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header class="drawer-head">
+    <h2 data-i18n="history.title">历史</h2>
+    <span class="mono dim" id="history-count"></span>
+    <span class="grow"></span>
+    <button class="tool" id="btn-history-clear" type="button"><svg><use href="#i-trash"/></svg><span data-i18n="history.clear">清空</span></button>
+    <button class="icon-btn" id="btn-drawer-close" type="button" data-i18n-attr="aria-label:common.close"><svg><use href="#i-close"/></svg></button>
+  </header>
+  <p class="drawer-note" data-i18n="history.note">只存在这台电脑的浏览器里，最多 100 条。</p>
+  <ol class="hist" id="hist"></ol>
+  <div class="hist-empty" id="hist-empty" data-i18n="history.empty">改写过的内容会出现在这里。</div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="numbers-pop" id="numbers-pop" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 检查更新(js/update.js 渲染) -->
+<div class="upd-scrim" id="upd-scrim" hidden></div>
+<section class="upd" id="upd" role="dialog" aria-modal="true" aria-labelledby="upd-title" hidden>
+  <header class="upd-head">
+    <div class="upd-head-text">
+      <p class="eyebrow"><span data-i18n="upd.eyebrow">更新</span><span class="upd-last" id="upd-last"></span></p>
+      <h2 class="upd-title" id="upd-title" data-i18n="upd.title">App 与模型</h2>
+    </div>
+    <button class="icon-btn" id="upd-close" type="button" data-i18n-attr="aria-label:common.close;title:common.close"><svg><use href="#i-close"/></svg></button>
+  </header>
+  <div class="upd-body" id="upd-body">
+    <div class="upd-notice" id="upd-notice" role="status" hidden></div>
+    <section class="upd-sec" id="upd-app"></section>
+    <section class="upd-sec" id="upd-models"></section>
+  </div>
+  <footer class="upd-foot">
+    <label class="switch">
+      <input type="checkbox" id="upd-auto">
+      <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+      <span class="switch-label"><span data-i18n="upd.auto">每天自动检查一次</span><small data-i18n="upd.autoHint">只访问 GitHub 和 Hugging Face 的公开接口，不发送任何个人信息。</small></span>
+    </label>
+    <button class="btn" id="upd-check" type="button"><svg aria-hidden="true"><use href="#i-redo"/></svg><span id="upd-check-text" data-i18n="upd.checkNow">立即检查</span></button>
+  </footer>
+</section>
+
+<!-- 外部模型服务(js/external.js) -->
+<div class="upd-scrim" id="ext-scrim" hidden></div>
+<section class="upd ext" id="ext" role="dialog" aria-modal="true" aria-labelledby="ext-title" hidden>
+  <header class="upd-head">
+    <div class="upd-head-text">
+      <p class="eyebrow" data-i18n="ext.eyebrow">高级设置</p>
+      <h2 class="upd-title" id="ext-title" data-i18n="ext.title">外部模型服务</h2>
+    </div>
+    <button class="icon-btn" id="ext-close" type="button" data-i18n-attr="aria-label:common.close;title:common.close"><svg><use href="#i-close"/></svg></button>
+  </header>
+  <div class="upd-body">
+    <p class="ext-lede" data-i18n="ext.lede">已经在 LM Studio、llama-server、Ollama 等工具里跑着 humanizer 模型？填它的 OpenAI 兼容地址，App 就不再启动自带的引擎，改写直接交给它。</p>
+    <label class="switch ext-switch">
+      <input type="checkbox" id="ext-enabled">
+      <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+      <span class="switch-label"><span data-i18n="ext.enable">使用外部服务</span><small data-i18n="ext.enableHint">关掉就恢复自带引擎，已下载的模型不受影响。</small></span>
+    </label>
+    <label class="ext-field"><span data-i18n="ext.provider">Provider</span>
+      <select id="ext-provider"><option value="openrouter">OpenRouter (free)</option><option value="lmstudio">LM Studio</option><option value="ollama">Ollama</option><option value="custom">Custom / Humanizer</option></select></label>
+    <button class="btn" id="ext-humanizer" type="button" data-i18n="setup.hfInstall">Install Humanizer from Hugging Face</button>
+    <label class="ext-field"><span data-i18n="ext.url">服务地址</span>
+      <input id="ext-url" type="text" inputmode="url" placeholder="http://localhost:1234/v1" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+    <label class="ext-field"><span data-i18n="ext.model">模型名（可选）</span>
+      <input id="ext-model" type="text" list="ext-models" spellcheck="false" autocomplete="off" autocapitalize="off" data-i18n-attr="placeholder:ext.modelPh"><datalist id="ext-models"></datalist></label>
+    <label class="ext-field"><span data-i18n="ext.key">API key（可选）</span>
+      <span class="ext-key-row"><input id="ext-key" type="password" spellcheck="false" autocomplete="off" data-i18n-attr="placeholder:ext.keyPh">
+      <button class="btn ghost" id="ext-key-clear" type="button" hidden data-i18n="ext.keyClear">清除</button></span></label>
+    <div class="ext-result" id="ext-result" role="status" hidden></div>
+    <p class="fine" data-i18n="ext.note">请求格式：流式 /chat/completions，草稿是唯一一条 user 消息，不带 system，temperature 1.0、top_p 0.95，和使用文档第 8 节一致。服务端要加载 humanizer 的 GGUF（2026-10-04 之后下载的文件自带模板），上下文建议 8192。服务没有数 token 的接口，长度按字数估算。草稿会发到这个地址：填本机地址才是完全离线。API key 只存在本机的数据目录里。</p>
+  </div>
+  <footer class="upd-foot">
+    <button class="btn" id="ext-test" type="button"><svg aria-hidden="true"><use href="#i-redo"/></svg><span data-i18n="ext.test">测试连接</span></button>
+    <span class="grow"></span>
+    <button class="btn primary" id="ext-save" type="button" data-i18n="ext.save">保存</button>
+  </footer>
+</section>
+
+<div class="upd-overlay" id="upd-overlay" hidden>
+  <div class="overlay-card">
+    <svg class="empty-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+    <h2 id="upd-ov-title"></h2>
+    <p id="upd-ov-msg"></p>
+    <div class="upd-ov-bar" id="upd-ov-bar" aria-hidden="true"><i></i></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-card">
+    <svg class="empty-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+    <h2 id="overlay-title"></h2>
+    <p id="overlay-msg"></p>
+  </div>
+</div>
+
+</body>
+</html>
