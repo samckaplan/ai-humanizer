@@ -1,0 +1,12 @@
+{
+  "name": "humanizer-desktop",
+  "productName": "Humanizer",
+  "version": "0.6.0",
+  "private": true,
+  "main": "main.cjs",
+  "description": "Native macOS window for Humanizer",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "electron": "43.7.11"
+  }
+}
