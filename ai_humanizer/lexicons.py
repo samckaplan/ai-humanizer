@@ -74,7 +74,7 @@ REPLACEMENTS = (
     ("underscores the importance of", "highlights"),
     ("plays a crucial role", "matters"),
     ("a testament to", "a sign of"),
-    ("unlock their full potential", "get the most out of it"),
+    ("unlock their full potential", "get the most from them"),
     ("unlock full potential", "get the most out of it"),
     ("navigate these complexities", "deal with these issues"),
     ("navigating these complexities", "dealing with these issues"),

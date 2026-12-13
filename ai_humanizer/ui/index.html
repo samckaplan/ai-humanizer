@@ -88,7 +88,10 @@
   <section class="panel results" aria-labelledby="results-title">
     <div class="panel-top">
       <h2 id="results-title">Rewrite</h2>
-      <span class="mode-chip" id="mode-chip" hidden>rewrite</span>
+      <div class="tabs" id="rewrite-tabs" role="tablist" hidden>
+        <button type="button" class="tab is-active" data-tab="clean" role="tab" aria-selected="true">Clean</button>
+        <button type="button" class="tab" data-tab="diff" role="tab" aria-selected="false">Diff</button>
+      </div>
     </div>
 
     <div class="results-body" id="results-body">
@@ -105,13 +108,6 @@
 
       <div id="view" hidden>
         <div class="block" id="rewrite-block">
-          <div class="block-head">
-            <h3>Result</h3>
-            <div class="tabs" id="rewrite-tabs" role="tablist">
-              <button type="button" class="tab is-active" data-tab="clean" role="tab" aria-selected="true">Clean</button>
-              <button type="button" class="tab" data-tab="diff" role="tab" aria-selected="false">Diff</button>
-            </div>
-          </div>
           <p class="rewrite-warning" id="rewrite-warning" role="status" hidden></p>
           <pre class="rewrite-body" id="rewrite-clean"></pre>
           <pre class="rewrite-body diff" id="rewrite-diff" hidden></pre>

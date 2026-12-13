@@ -23,7 +23,6 @@
     engine: $("#engine-text"),
     empty: $("#empty-state"),
     view: $("#view"),
-    modeChip: $("#mode-chip"),
     tabs: $("#rewrite-tabs"),
     clean: $("#rewrite-clean"),
     diff: $("#rewrite-diff"),
@@ -144,9 +143,7 @@
   function renderRewrite(data, original) {
     els.empty.hidden = true;
     els.view.hidden = false;
-    els.modeChip.hidden = false;
-    els.modeChip.textContent = data.model ? "local model" : "rules · " + data.level;
-    els.modeChip.title = data.model || "";
+    els.tabs.hidden = false;
     els.warning.textContent = (data.warnings || []).join(" ");
     els.warning.hidden = !els.warning.textContent;
     els.clean.textContent = data.text;
@@ -332,7 +329,7 @@
       els.input.scrollTop = 0;
       state.rewrite = "";
       state.cleared += 1;
-      els.modeChip.hidden = true;
+      els.tabs.hidden = true;
       els.view.hidden = true;
       els.empty.hidden = false;
     });

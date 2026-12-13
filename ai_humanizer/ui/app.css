@@ -181,17 +181,6 @@ body.is-scrolled .topbar {
 .counter #word-count { color: var(--muted); }
 .counter .unit { margin-left: 5px; }
 
-.mode-chip {
-  font-size: 10.5px;
-  font-family: var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--lime);
-  background: var(--lime-soft);
-  border: 1px solid rgba(200, 242, 90, 0.22);
-  padding: 4px 9px;
-  border-radius: 999px;
-}
 
 /* ---------- editor ---------- */
 
@@ -543,23 +532,6 @@ kbd {
 
 .block { margin-top: 22px; }
 
-.block-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
-.block-head h3 {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 600;
-}
-
 .hint { font-size: 10.5px; color: var(--faint); }
 
 /* ---------- signals ---------- */
@@ -674,7 +646,7 @@ kbd {
 .rewrite-body {
   margin: 0;
   padding: 14px 15px;
-  max-height: 300px;
+  max-height: min(62vh, 680px);
   overflow: auto;
   border: 1px solid var(--line-soft);
   border-radius: 10px;
