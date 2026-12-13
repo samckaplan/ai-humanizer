@@ -95,12 +95,12 @@ plutil -lint "$APP/Contents/Info.plist" >/dev/null
 # ---------------------------------------------------------------- launcher
 cat > "$APP/Contents/MacOS/AI Humanizer" <<'LAUNCHER'
 #!/bin/sh
-# Starts ai-humanizer on the first unused port at or after $TOPFRAME_PORT and opens
+# Starts ai-humanizer on the first unused port at or after $AI_HUMANIZER_PORT and opens
 # the UI. If a server is already answering, it just opens the browser.
 set -u
 
-ROOT="${TOPFRAME_ROOT:-__ROOT__}"
-PORT="${TOPFRAME_PORT:-8765}"
+ROOT="${AI_HUMANIZER_ROOT:-__ROOT__}"
+PORT="${AI_HUMANIZER_PORT:-8765}"
 URL="http://127.0.0.1:${PORT}/"
 
 if [ -x "$ROOT/bin/ai-humanizer" ]; then
@@ -138,7 +138,7 @@ if ! healthy; then
     exit 1
 fi
 
-[ "${TOPFRAME_NO_OPEN:-0}" = "1" ] || open "$URL"
+[ "${AI_HUMANIZER_NO_OPEN:-0}" = "1" ] || open "$URL"
 exit 0
 LAUNCHER
 
