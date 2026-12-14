@@ -41,8 +41,8 @@ tests. The desktop app is configured for loopback Ollama and the presets above.
 ## Research
 
 See the [research report on human-centered text revision](docs/HUMANIZING_TEXT_RESEARCH_REPORT.md)
-for an evidence-based guide to preserving meaning and voice, evaluating rewrites,
-and understanding the limits of AI-writing detectors.
+for an evidence-based guide to preserving meaning and voice, how GPTZero and
+other detectors work, ethical revision of AI drafts, and detector limitations.
 
 ## Attribution
 

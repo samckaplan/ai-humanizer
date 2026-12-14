@@ -443,7 +443,174 @@ Adapting a user’s own writing preferences is different from imitating another 
 
 ---
 
-## 13. Conclusions
+## 13. How text detectors work in practice—and what is publicly known about platforms
+
+This section answers “how do platforms detect AI?” without implying that their internal systems are fully public. Commercial detectors are proprietary and change over time. Public help pages describe products from the vendor’s perspective; their performance claims are not independent validation. A vendor’s product description is useful for understanding the kind of signal it says it uses, but it cannot tell an outside reader all of the model’s training data, thresholds, errors, or current behavior.
+
+### 13.1 The main technical families
+
+Most text-detection approaches are classifiers: they compare a passage with patterns learned from examples labeled human-written, model-generated, or a mixture. Some older or research methods explicitly calculate statistical features; newer commercial systems often use neural models that learn complex combinations of lexical, grammatical, structural, and contextual patterns. Some systems provide sentence- or span-level scores as well as a document label.
+
+| Approach | What it does in broad terms | Important limitation |
+|---|---|---|
+| Supervised classifier | Learns to distinguish examples of human and generated writing, then predicts a class or score for a new passage. | Learns the training set’s patterns and blind spots; model, genre, prompt, editing, and language shifts can change results. |
+| Predictability / perturbation statistics | Measures how expected a sequence is under one or more language models, or how model likelihood changes under controlled perturbations. Perplexity is one family of such measures. | Predictable human prose can score like model prose; results depend on which model is used and the text’s length and subject. |
+| Style and sequence features | Learns differences in phrasing, grammar, sentence-to-sentence consistency, or recurring discourse patterns. | These are tendencies, not unique fingerprints. Templates, technical genres, editorial standards, and individual writers may share such patterns. |
+| Mixed-text localization | Estimates whether a whole document contains AI-assisted and human-written portions, sometimes highlighting likely spans. | Highlighting is an attribution by the model, not proof that a particular sentence had a particular origin. Scores may not mean “percentage of words written by AI.” |
+| Watermark / provenance check | Looks for a signal intentionally embedded by a generator, or verifies attached provenance metadata. | Only works for supported schemes and intact signals; absence does not establish human authorship. Raw copied text often loses metadata. |
+| Text/source matching | Searches a reference collection for identical or similar material. | Detects overlap or a match to stored material, not necessarily AI use. This is distinct from an authorship classifier. |
+
+The term **perplexity** is often simplified as “surprise.” Informally, a low perplexity means that a particular language model considers the sequence relatively predictable; high perplexity means that model finds it less predictable. It is not a direct reading of a person’s thought process. A sentence such as a standard safety instruction can be highly predictable and still be wholly human-written. Different models can assign different likelihoods to the same sentence.
+
+**Burstiness** has been used to describe variation in predictability or sentence patterns across a passage. Early detector explainers popularized it as a human-versus-AI contrast. It is not a universal detector feature, and it is not a writing prescription. “Vary sentence lengths to look human” is not a scientifically sound way to establish authorship. GPTZero’s own documentation says its early approach used perplexity and burstiness and that it moved to a deep-learning architecture in autumn 2023; its later system paper describes a supervised hierarchical classifier instead of a detector reducible to those two statistics [GPTZero product explanation](https://support.gptzero.me/articles/9585228410-how-do-i-interpret-burstiness-or-perplexity), [GPTZero system paper](https://arxiv.org/abs/2602.13042). The later paper is an arXiv preprint authored by people affiliated with the product; it is a useful description of the vendor’s method, not an independent audit of its claims.
+
+### 13.2 GPTZero is not ChatGPT
+
+**GPTZero** is a separate AI-text detection product; it is not a “ChatGPT zero mode,” and it is not a detector built into ChatGPT. OpenAI’s own experimental AI Text Classifier was discontinued in July 2023 because of its low accuracy. OpenAI’s launch disclosure gave results of 26% true positives and 9% false positives on its particular evaluation set and warned about short text, non-English text, predictable content, and calibration outside training data [OpenAI’s original announcement and discontinuation notice](https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/). Those numbers describe that discontinued 2023 classifier—not all current AI detectors and not ChatGPT itself.
+
+GPTZero’s public 2026 technical report describes a **supervised, hierarchical, multi-task model**. At the top level, it predicts Human, AI, or Mixed. It describes finer categories under AI, including generated, AI-polished human text, and AI-paraphrased text, and it combines document-level classification with sentence-level outputs. In broad terms, this gives the system a way to represent mixed or edited material rather than forcing every document into only “all human” or “all AI.” The report describes training with human and generated text and evaluating robustness against multiple transformations. Its exact proprietary model, complete training corpus, operating thresholds, and external reproducibility are not available merely from reading the paper. Its benchmark performance claims are the authors’ reported results and need independent replication across future models and populations.
+
+GPTZero’s output also needs careful interpretation. The company says an AI probability is a **classification estimate**, not a literal fraction of the words written by AI. A “mixed” category or span highlight is a model interpretation of patterns, not a verified edit history. Its own support material warns against treating sentence highlights as standalone proof. The product’s reported score should be understood using the current version’s documentation, not older articles that only describe its original perplexity/burstiness implementation.
+
+### 13.3 Turnitin
+
+Turnitin’s AI-writing product is separate from its similarity/plagiarism report. A similarity match asks whether submitted language overlaps with material in a comparison database; an AI-writing indicator estimates whether qualifying prose resembles text the classifier associates with AI generation. A zero similarity result and a high AI estimate can therefore coexist, and neither one establishes the other.
+
+Turnitin’s public materials describe a workflow in which long-form writing is divided into overlapping text segments, sentences receive model scores in context, and the predictions contribute to a document-level estimate. Its model and report have been updated since launch; a 2024 product explanation describes model generations trained on specific AI and academic-writing data, plus an additional model for likely AI-paraphrased material. Current eligibility, languages, thresholds, and reporting may differ by product version and subscription. Consult [Turnitin’s current AI-writing model guide](https://guides.turnitin.com/hc/en-us/articles/28294949544717-AI-writing-detection-model) and [current Help Center requirements](https://helpcenter.turnitin.com/hc/en-us/articles/46468418712461-Why-can-t-I-see-the-AI-writing-detection-report), rather than relying on old screenshots or third-party summaries.
+
+A Turnitin percentage describes what the product estimates about the text it actually processes, not a universal quantity of “AI authorship.” The system excludes material outside its qualifying-text rules, and its indicator can be unavailable when a submission does not meet requirements. Turnitin’s own public guidance has also withheld a precise score in a low range to reduce misinterpretation from false positives. Those are product-specific reporting choices, not proof that a score above a displayed threshold is infallible. The institution’s policy and the tool’s current documentation matter.
+
+### 13.4 Copyleaks and Originality.ai
+
+Copyleaks describes its system as a proprietary layered detector and publicly discusses features such as phrase frequency, grammar/parts-of-speech patterns, sentence-level analysis, and AI Logic explanations. Its **AI Source Match** feature, where available, points to matching content found elsewhere; that is a text-match function, not the same thing as an AI-origin classifier. The vendor’s descriptions are available in its [AI detection methodology FAQ](https://help.copyleaks.com/s/article/HowdoesCopyleaksAIDetectionwork6813c298c8eed) and [AI Logic documentation](https://docs.copyleaks.com/concepts/features/ai-logic/). Because the full model is proprietary, outsiders cannot infer exact feature weights or guarantee that an individual word or punctuation choice caused a particular result.
+
+Originality.ai describes a classifier trained and evaluated on human, AI-generated, and mixed writing, with document-level estimates and sentence-level highlighting. Its public methodology notes that short text and new generation models create evaluation challenges; its help materials caution that a score alone does not prove AI use. See [Originality.ai’s description of its detection approach](https://originality.ai/blog/how-does-ai-content-detection-work) and its guidance on [human writing that receives an AI flag](https://help.originality.ai/en/article/human-written-content-flagged-as-ai-what-to-do-next-fa4sd3/). These are vendor sources, not independent replications.
+
+### 13.5 Why platforms disagree
+
+Two detectors can disagree on the same document because they may use different:
+
+- training corpora, model families, labels, and definitions of “mixed” or “AI-assisted”;
+- text-length limits, language handling, document segmentation, and preprocessing;
+- decision thresholds, confidence calibration, and rules for suppressing low scores;
+- coverage of generator versions, paraphrasers, genres, and writing tools;
+- definitions of the output score—probability of a class, estimated proportion, or a model-specific confidence value.
+
+The phrase “80% AI” is therefore not self-interpreting. One system may mean 80% confidence that the document belongs to an AI class; another may estimate the share of qualifying prose in a category; a third may present a calibrated label score that is not an authorship probability. Read that product’s own definition. Never compare detector percentages as if they were measurements on one shared scale unless an independent study has validated that comparison.
+
+### 13.6 The practical boundary
+
+Knowing the broad mechanics helps writers and reviewers understand why the systems can make mistakes. It does **not** create a reliable recipe for changing text so it will be classified as human. Advice that says to add typos, force varied sentence lengths, swap synonyms, insert anecdotes, use translation loops, or repeatedly scan until a score changes is not sound authorship evidence and can damage the writing. It is especially dangerous when it teaches a person to hide prohibited assistance. The productive use of this knowledge is to interpret flags cautiously, document a legitimate process, improve prose for readers, and check current disclosure rules.
+
+---
+
+## 14. How to revise AI-generated text into work you can stand behind
+
+This section provides a direct, practical answer to “how do I humanize AI text?” The method is **not** to add artificial quirks or make a detector return a preferred label. It is to turn an unverified model draft into a piece of writing whose facts, reasoning, choices, and presentation you have actually reviewed and are willing to own. Where a class, employer, client, publisher, or platform restricts or requires disclosure of AI use, follow that rule; rewriting the text does not erase the assistance.
+
+### 14.1 Establish what the model did
+
+Start by identifying the contribution, as accurately as possible:
+
+- Did the tool brainstorm topics, summarize supplied material, draft paragraphs, translate, edit grammar, restructure, or generate the argument itself?
+- Which claims, examples, citations, and sentences came from the model?
+- What external sources or notes were supplied to it?
+- What does the applicable policy allow, and what disclosure is required?
+
+Do not label all uses “proofreading” if the system generated substantive content. Do not overstate the AI’s role either: ordinary spelling correction is different from generating an analysis. Make a private process note if the task has academic, professional, legal, or publication requirements.
+
+### 14.2 Rebuild the argument before polishing the prose
+
+Read the whole draft and write, in your own words, a short outline of what it is trying to say. Include the thesis, reasons, evidence, limitations, and conclusion. If you cannot explain a sentence’s purpose, do not preserve it just because it sounds polished. Remove filler and unsupported claims; replace them only with evidence you can verify. If the model has supplied a source or citation, open the source and confirm that it actually supports the sentence.
+
+A useful test is to hide the model draft and answer these questions yourself:
+
+1. What is the main point I want this reader to take away?
+2. Which parts are my own judgment, analysis, or experience?
+3. What evidence justifies each factual claim?
+4. Where am I uncertain or where does the source disagree?
+5. What should the reader do or understand next?
+
+Your outline may reveal that the model’s order is wrong, the thesis is too broad, or a conclusion is stronger than the evidence. Fix those issues before choosing synonyms or adjusting sentence rhythm.
+
+### 14.3 Audit every claim
+
+Treat generated factual text as a set of claims to check, not as verified information. For each important sentence:
+
+- find and inspect a reliable source, ideally the primary source;
+- verify names, dates, quantities, units, quotations, links, and the surrounding context;
+- make sure the cited source says what the draft claims it says;
+- check whether a generalization is supported by the source’s sample and limits;
+- retain distinctions among fact, inference, opinion, and recommendation;
+- delete invented citations and unsupported “research shows” language.
+
+When no trustworthy source supports a claim, remove it, qualify it, or mark it for further research. Do not ask the same model that produced the assertion to confirm it as the only fact-check. Fluency and confident wording are not evidence.
+
+### 14.4 Add personal knowledge only when it is real
+
+A text becomes meaningfully yours through your actual choices and knowledge—not by asking a model to fabricate a “personal touch.” Add an experience, observation, preference, or example only if it is genuinely yours, relevant, and appropriate to share. If you do not have one, omit it. Do not invent a first-person anecdote, professional credential, emotional reaction, or lived experience to make AI prose seem authentic.
+
+For analytical writing, the most valuable human contribution may be a decision rather than a story: which evidence matters, what assumptions to reject, which counterargument deserves attention, why a finding matters in this context, or what remains uncertain. State that contribution in your own terms and support it.
+
+### 14.5 Adapt to the actual audience and situation
+
+Choose the register based on the communication—not on a detector. Ask whether the reader needs a brief answer, a step-by-step explanation, a technical account, or a nuanced argument. Replace generic openings with the actual purpose. Use terms your audience understands, explaining specialized language where necessary. Retain technical precision when it matters. Shorten repeated claims, but do not erase needed context or caveats to make the prose sound punchier.
+
+For a message, put the request or useful information where the reader can find it. For a report, make the evidence-to-conclusion chain explicit. For a personal note, use the words and level of warmth that feel true to you. For a scientific or legal document, do not trade precision for casualness.
+
+### 14.6 Rewrite in passes, then compare
+
+A sensible revision order is:
+
+1. **Purpose and outline:** Does the piece answer the right question?
+2. **Evidence and reasoning:** Are claims accurate and supported? Are alternatives and limits represented fairly?
+3. **Organization:** Does each paragraph have a clear job? Is the order logical?
+4. **Voice and audience:** Does the level of formality and directness fit?
+5. **Sentence clarity:** Remove clutter, clarify references, and make agency explicit where appropriate.
+6. **Proofreading:** Correct errors without introducing deliberate mistakes or forcing an artificial style.
+7. **Source comparison:** Review the AI draft against your revision for dropped facts, caveats, or citations.
+8. **Disclosure and citation:** Credit sources and describe AI assistance as required by the relevant rules.
+
+Use track changes or a side-by-side diff. If a sentence has changed substantially, ask why. A change should solve a reader-facing problem or express a considered judgment—not merely make the wording less similar to the original.
+
+### 14.7 A responsible prompt for revising an AI draft
+
+> This is an AI-assisted draft. Help me revise it for **[audience and purpose]**. First, identify the central claim, supporting reasons, factual claims that need sources, and any unclear or unsupported statements. Do not invent facts, citations, personal experiences, or opinions. Do not optimize for AI-detector scores or claim that the result will be undetectable. Preserve all verified facts, quotes, numbers, names, citations, caveats, and uncertainty. Suggest a clearer structure and a conservative rewrite that fits **[tone/register]**. Show a change summary and flag every place where I need to supply evidence or make a judgment. I will review and approve the final text.
+
+For more substantive assignments, use the model as a critic or tutor first—ask it to identify unclear reasoning or propose questions—then make the argument yourself. If the system drafts text, keep the draft, sources, and revision history when those records are useful or required. Never rely on the prompt alone to guarantee fidelity; verify the result.
+
+### 14.8 What not to do
+
+- Do not add spelling or grammar errors intentionally.
+- Do not add slang, contractions, anecdotes, or first-person claims unless they fit and are true.
+- Do not change wording with synonyms just to increase difference from an AI draft or a source.
+- Do not remove citations, references, or attribution to influence a detector score.
+- Do not use repeated detector scans as the definition of quality.
+- Do not assume that a low score means the writing is human-authored or that a high score proves misconduct.
+- Do not treat “passes detector X” as evidence that an institution’s policy has been followed.
+
+These steps can produce worse prose, mask rather than correct unsupported content, and create a misleading account of the writing process. A legitimate revision can improve clarity and voice while leaving the text correctly identified as AI-assisted; that is not a failure of the editing task.
+
+### 14.9 A full review checklist
+
+Before using or submitting a revised AI-assisted text, ask:
+
+- Can I explain the main argument without reading the generated draft?
+- Have I checked every consequential factual statement against a source?
+- Are citations real, relevant, and accurately represented?
+- Did I remove material I do not understand or cannot support?
+- Does each conclusion follow from the evidence?
+- Are uncertainty and limitations intact?
+- Are examples, personal observations, and first-person statements genuinely mine?
+- Does this sound appropriate for the reader and the context—not just “more human” in the abstract?
+- Is the AI assistance allowed, and do I need to disclose it?
+- Have I retained the original and reviewed the final text against it?
+
+If any answer is no, fix that issue before treating the draft as final.
+
+---
+
+## 15. Conclusions
 
 The most defensible meaning of “humanize text” is **make a draft more effective for real people while keeping the writer’s meaning, agency, and responsibility intact**. That is a substantive editorial goal. It differs from changing surface statistics or trying to manufacture the appearance of human authorship.
 
@@ -474,6 +641,14 @@ Primary sources are linked directly. Publication status and scope are noted wher
 9. **Hwang, A. H.-C., et al. (2024).** “It was 80% me, 20% AI: Seeking Authenticity in Co-Writing with Large Language Models.” [arXiv:2411.13032](https://arxiv.org/abs/2411.13032). HCI research on professional writers’ perceptions and practices in co-writing; sample and study design are specific, and the paper discusses authenticity as process rather than a surface style property.
 10. **CoAuthor project / Lee et al. (2022).** Dataset and interaction traces for human–AI collaborative writing. [https://coauthor.stanford.edu/](https://coauthor.stanford.edu/). Useful for process research; dataset behavior should not be generalized to every writing population or tool.
 11. **“Modifying AI, Enhancing Essays: How Active Engagement with Generative AI Boosts Writing Quality” (2024).** [arXiv:2412.07200](https://arxiv.org/abs/2412.07200). Analysis of CoAuthor sessions and writing-quality measures; observational analysis and dataset scope limit causal interpretations.
+
+12. **Adam, G. A., et al. (2026).** “GPTZero: Robust Detection of LLM-Generated Texts.” [arXiv:2602.13042](https://arxiv.org/abs/2602.13042). A vendor-authored preprint describing GPTZero 5.0’s hierarchical Human/AI/Mixed classification, sentence-level tasks, and robustness evaluation. It is not an independent audit; performance claims should be read as the authors’ reported evaluation results.
+13. **GPTZero Support Center.** “How do I interpret burstiness or perplexity?” [https://support.gptzero.me/articles/9585228410-how-do-i-interpret-burstiness-or-perplexity](https://support.gptzero.me/articles/9585228410-how-do-i-interpret-burstiness-or-perplexity). Product documentation noting that the original statistical method is historical and that GPTZero moved to deep learning in autumn 2023.
+14. **Turnitin (2024).** “AI writing detection: What academic leaders need to know as technology matures.” [https://www.turnitin.com/blog/ai-writing-detection-what-academic-leaders-need-to-know-as-technology-matures](https://www.turnitin.com/blog/ai-writing-detection-what-academic-leaders-need-to-know-as-technology-matures). Vendor explanation of segmentation, sentence scoring, and reporting at that time; product versions may change.
+15. **Turnitin Guides.** “AI writing detection model.” [https://guides.turnitin.com/hc/en-us/articles/28294949544717-AI-writing-detection-model](https://guides.turnitin.com/hc/en-us/articles/28294949544717-AI-writing-detection-model). Current vendor documentation; check the page for version-specific scope and eligibility.
+16. **Copyleaks Help Center.** “How does Copyleaks AI Detection work?” [https://help.copyleaks.com/s/article/HowdoesCopyleaksAIDetectionwork6813c298c8eed](https://help.copyleaks.com/s/article/HowdoesCopyleaksAIDetectionwork6813c298c8eed), and “AI Logic.” [https://docs.copyleaks.com/concepts/features/ai-logic/](https://docs.copyleaks.com/concepts/features/ai-logic/). Vendor descriptions of selected signals and explanatory features, not full disclosure of proprietary model internals.
+17. **Originality.ai.** “How Does AI Content Detection Work?” [https://originality.ai/blog/how-does-ai-content-detection-work](https://originality.ai/blog/how-does-ai-content-detection-work). Vendor-authored overview; its claims should be distinguished from independent detector evaluations.
+18. **OpenAI (2023).** “New AI classifier for indicating AI-written text.” [https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/](https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/). Original announcement includes the retirement notice for OpenAI’s experimental classifier and its specific evaluation limitations.
 
 ### Citation note
 
