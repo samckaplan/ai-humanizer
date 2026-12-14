@@ -2,7 +2,7 @@
 
 **Prepared:** 14 December 2026  
 **Repository:** `samckaplan/ai-humanizer`  
-**Scope:** Human-centered revision of AI-assisted and other prose; writing quality, preservation of meaning, voice, evaluation, disclosure, and the limits of authorship detection.
+**Scope:** Human-centered revision of AI-assisted and other prose; writing quality, preservation of meaning, voice, evaluation, disclosure, authorship detection, and the design of AI editors that learn user-approved preferences.
 
 > **Executive finding.** “Humanizing” text is best understood as helping a person communicate with more clarity, specificity, purpose, and recognizable voice—not as disguising a text’s origin or optimizing it against an AI detector. Strong revision begins with the writer’s intent and evidence, preserves claims and constraints, then changes only what improves the draft for its actual audience. No set of quirks, typos, slang, sentence-length variation, or detector scores can guarantee authenticity or prove who wrote a passage. A capable humanizer should be an editor under the writer’s direction, not a machine that silently substitutes its own ideas or promises undetectability.
 
@@ -610,7 +610,179 @@ If any answer is no, fix that issue before treating the draft as final.
 
 ---
 
-## 15. Conclusions
+## 15. Designing an AI system that revises text in a user-aligned way
+
+This section translates the writing and detection research into a system design. The goal is not to teach a model to imitate detector-labeled “human text.” The goal is an assistant that understands the requested editorial change, preserves the author’s intended content, learns only the preferences the user has chosen to share, and makes consequential changes reviewable.
+
+### 15.1 Define the task as constrained editing, not “humanization”
+
+A useful machine-learning formulation is conditional editing:
+
+- **Input:** source document `x`, an edit request `r`, optional surrounding context `c`, and user-selected style controls `s`.
+- **Output:** revised document `y` and a review record `d` that describes the kinds of changes and any unresolved questions.
+- **Objective:** improve the requested reader-facing qualities while satisfying a set of content, safety, and format constraints.
+
+In compact form: `y = Edit(x | r, c, s, I)`, where `I` is the set of invariants that the edit must preserve. The invariants can include names, dates, quantities, negation, legal or technical terms, citations, quoted text, uncertainty, and claims the user has explicitly marked as fixed.
+
+This is different from an unconstrained generation task such as “write a human-sounding article about topic T.” The original document must constrain the rewrite. The user’s intent is the target; the model’s generic writing prior is not.
+
+### 15.2 A practical pipeline: understand, plan, edit, verify, present
+
+A robust implementation can use the following stages. For smaller local models, stages can be combined, but their responsibilities should remain distinct in the design and tests.
+
+**A. Intake and policy/context check**
+
+Collect the user’s requested change, audience, genre, tone, scope (word, sentence, paragraph, or whole document), and hard constraints. If a request is underspecified, select a conservative default or ask one brief question. If the user explicitly asks to misrepresent authorship or evade a detector, do not switch the product into an evasion workflow; offer audience-focused editing and transparent process guidance instead.
+
+**B. Build a source map**
+
+Represent the source as units that can be checked: sentences, factual claims, entities, values, qualifiers, citations, and cross-references. A minimal ledger might look like this:
+
+```text
+C1: fares were reduced by 20% during the pilot [verified value: 20%]
+C2: ridership rose by 8% during the same period [temporal relation: same period]
+C3: the evaluation did not establish how much of the increase was caused by the fare reduction [causal caveat: mandatory]
+Protected: 20%, 8%, pilot, evaluation; preserve C3's uncertainty and scope
+```
+
+This is not a guarantee of semantic understanding. It is a review aid. Exact-value checks are strong for numbers and protected strings; natural-language claims require semantic review and sometimes source checking. Keep the original alongside this ledger so the system can always compare the candidate with the input.
+
+**C. Convert broad style requests into editable controls**
+
+“Humanize” is too underspecified to be a good internal control. Translate it into a small set of explicit preferences, preferably chosen or confirmed by the writer:
+
+```json
+{
+  "register": "conversational-professional",
+  "directness": "high",
+  "warmth": "moderate",
+  "concision": "moderate",
+  "technicality": "preserve-source-level",
+  "point_of_view": "preserve",
+  "rewrite_scope": "paragraph",
+  "creativity": "low",
+  "protected_spans": ["20%", "8%", "pilot"]
+}
+```
+
+These are not universal measures of personality. They are transparent controls that can be changed by the user. A real writer may want a different register on a different day or in a different genre.
+
+**D. Generate an edit plan before rewriting**
+
+The plan should state the reader-facing problem and intended operation: “remove the repeated opening,” “put the finding first,” “soften this claim to match the evidence,” or “make the request direct.” It should also call out any uncertainty or fact that the model cannot verify. For low-risk proofreading, a one-stage edit may be enough. For a substantive rewrite, a small structured plan makes it easier to catch a mistaken interpretation before it spreads through the document.
+
+**E. Edit locally by default**
+
+Change the smallest region that solves the problem. A 2024 ACL style-transfer study, PEGF, explores identifying and editing selected spans rather than regenerating every token; it illustrates an engineering path for more localized control, though its benchmarks do not prove that all real-world edits will preserve meaning [Liu et al., 2024](https://aclanthology.org/2024.lrec-main.1328/). Local edits reduce the surface area for accidental drift and make a diff more informative. If a paragraph genuinely needs reordering, show that structural change separately from copy edits.
+
+**F. Verify with independent checks**
+
+Run deterministic tests first: protected span equality, number/date/entity comparison, citation retention, and document structure. Then use a semantic comparison as a fallible review signal for claims, scope, negation, modality, and causal language. If external factual accuracy matters, compare claims to sources rather than comparing only the rewrite to the model’s original draft. A second generation from the same model can repeat the same mistake; do not describe self-agreement as verification.
+
+**G. Present the result as a proposal**
+
+Display source and revision, a readable diff, a short change summary, and any unresolved verification tasks. Keep accept/reject, manual editing, undo, and restore available. Never quietly replace the only copy. The product should distinguish “the wording was edited” from “the claim was fact-checked.”
+
+### 15.3 How can the model learn what a user likes?
+
+The safest and clearest starting point is **explicit preference elicitation**, not hidden personality inference. Ask for a few concrete preferences—formal or conversational, concise or explanatory, warm or neutral—and let users revise them. Offer examples of the same sentence in two or three styles so the user can choose. This makes a preference legible and correctable.
+
+Then allow **opt-in preference learning** from user actions. Useful signals include accepting a suggested edit, rejecting it, undoing it, or changing a phrase after acceptance. But behavior is ambiguous: a user may accept an edit to save time, reject an idea because of its factual content, or undo a change because it was too broad. One click is not a reliable personality label. The system should ask for lightweight feedback when helpful (“Too formal,” “Meaning changed,” “Keep my wording”) and treat preference updates as tentative.
+
+A reasonable profile stores operational preferences, not a psychological portrait:
+
+- preferred register for selected tasks;
+- desired editing aggressiveness;
+- terms and phrases to preserve;
+- whether the user prefers explanations or just a diff;
+- explicitly saved examples, if the user opted in.
+
+Make each item inspectable, editable, exportable, and deletable. Keep the profile local where the product promises local storage. Do not silently infer sensitive traits, demographic identity, native-speaker status, emotional state, or stable personality from prose.
+
+### 15.4 Few-shot examples, style embeddings, or fine-tuning?
+
+Research offers several possible methods, each with trade-offs:
+
+| Method | What it offers | Trade-offs and cautions |
+|---|---|---|
+| Natural-language instructions | Fast, no personal corpus required, simple preference controls. Reif et al. show instruction-based style transformations can work across studied tasks. | Instructions such as “be more human” are vague; the model may add content or apply a generic style rather than the writer’s voice. |
+| A small set of user examples (few-shot prompting) | Gives the model concrete evidence of chosen register and phrasing. | Examples can be unrepresentative, topic-specific, or too short; more examples do not guarantee better personalization. Keep them opt-in and private. |
+| Explicit style feature profile | Makes preferences inspectable, such as formality, directness, average paragraph size, or contractions. | Feature counts do not capture a whole voice; overfitting to counts can create a caricature and can change meaning. |
+| Learned style/authorship embedding | Compresses recurring patterns into a representation that can condition a model. TinyStyler (EMNLP Findings 2024) is a research example of few-shot style transfer using authorship embeddings. | Requires suitable training data and careful evaluations; may encode topic, genre, or identity proxies along with style. Research performance is task- and corpus-specific. |
+| Fine-tuning or adapters | Can make repeated editing behavior more consistent for a well-defined, permissioned task. | Requires enough high-quality, authorized examples, maintenance, privacy controls, and regression tests. A fine-tuned model can still drift or overgeneralize. |
+| Retrieval of user-approved examples | Lets a system condition on relevant examples without permanently modifying model weights. | Retrieval can expose private text if not carefully scoped; an example’s topic may be mistaken for its style. Give users control over which examples are eligible. |
+
+A survey of more than 100 neural style-transfer papers emphasizes the central technical difficulty: style and content are not cleanly separable in natural language, and evaluation must consider style transfer, meaning preservation, and fluency together [Jin et al., 2022](https://aclanthology.org/2022.cl-1.6/). The model cannot reliably extract “just the voice” as if ideas, genre, register, and word choice were independent sliders.
+
+Two newer findings caution against overpromising style imitation. TinyStyler reports that a small authorship-embedding model can perform competitively on its evaluated style-transfer benchmarks [Horvitz et al., 2024](https://aclanthology.org/2024.findings-emnlp.781/); this is evidence that specialized approaches can be useful, not that any model can faithfully reproduce any writer. A 2025 EMNLP study over more than 400 authors and several genres finds that few-shot LLMs align more readily with structured formats such as news and email than with informal blogs and forums, and that more examples yield limited gains in some settings [Wang et al., 2025](https://aclanthology.org/2025.findings-emnlp.532/). The design implication is to let users select a tone they want, not promise perfect imitation of their entire personality from a few samples.
+
+### 15.5 Training data and learning signals
+
+If building or fine-tuning a model, optimize on **good editing decisions**, not on detector labels. A responsible training/evaluation collection could include permissioned examples of:
+
+- a source sentence, a specific editing request, and an accepted revision;
+- multiple candidate revisions with writer preference labels and reason codes;
+- protected facts, qualifiers, and citations that must remain unchanged;
+- examples where the correct action is to ask a question or leave ambiguous wording alone;
+- genre, audience, language variety, and chosen tone controls;
+- harmful failure labels such as invented fact, dropped caveat, changed stance, fabricated personal detail, or over-editing.
+
+Use clear consent and data governance. Do not assume that a user’s text can be used for training because it was processed by the product. For a local-first tool, prefer local preference storage and permissioned evaluation; keep user drafts and model weights out of public commits. Avoid training labels such as “GPTZero says human” or “detector score decreased.” Those labels teach the system to mimic a measurement and can reward distortions rather than good writing.
+
+Preference optimization can help choose among alternatives, but only if the preference target is defined. If raters consistently prefer a more confident or polished sentence, the model may learn to erase uncertainty. Annotation instructions must explicitly value fidelity, calibrated claims, source accuracy, and the writer’s chosen tone. Include disagreement and abstention labels; human raters may reasonably disagree on style.
+
+### 15.6 Candidate generation and ranking
+
+For a high-stakes or broad rewrite, a system can generate a small number of distinct **editorial** options: conservative, more concise, or warmer/direct. A ranker can compare each option against explicit criteria:
+
+1. Does it preserve every required claim and qualifier?
+2. Did it introduce unsupported information?
+3. Does it fit the selected audience and tone?
+4. Is the requested edit actually visible?
+5. Is it fluent and coherent in context?
+
+If any candidate fails a hard factual constraint, reject it before ranking for style. The ranker should not optimize a detector score or ask a detector to guide token selection. Human preference is useful as a final selection signal, but it cannot repair a missing fact check. When confidence is low, show alternatives or ask the writer instead of pretending there is one correct voice.
+
+### 15.7 Evaluation for a real product
+
+A model release should be evaluated on **paired source-and-revision examples** that preserve the actual constraints of editing. Use separate scores for:
+
+- **Content fidelity:** claim-level entailment, contradiction, omission, additions, negation, modality, quantity, and causal relations.
+- **Protected-span accuracy:** exact preservation for user-marked text, names, dates, values, units, URLs, and citations.
+- **Style-control success:** whether writers recognize the requested register, directness, warmth, or concision in the output.
+- **Fluency and readability:** whether readers can understand the text without unnecessary complexity.
+- **Voice preference:** whether the writer prefers the revision and whether they feel represented by it.
+- **Editing burden:** how much correction, undo, or manual repair is required after generation.
+- **Transparency and control:** whether users can identify changes, recover drafts, and remove saved style examples.
+
+Evaluate each dimension separately. A model must not compensate for a fabricated citation with a high style score. Include difficult cases: multiple values in one sentence, a “not” with a long scope, a claim with “may” or “up to,” quotations, mixed sources, technical language, translated prose, short messages, formulaic genres, and text where the appropriate response is “I need more information.” Have representative writers review their own material where feasible.
+
+Automatic similarity, fluency, or style classifiers can support triage but are imperfect proxies. Research on style transfer has repeatedly noted that a system can score well on a style classifier while weakening content, and can score well on lexical overlap by copying the input instead of carrying out the requested transfer. Human judgments are expensive and may disagree, so use structured rubrics and report uncertainty rather than replacing review with one opaque “human score.”
+
+### 15.8 A small design specification for this project
+
+For a local editor, an initial safe implementation could be:
+
+1. Replace a generic “humanize” command with a small selector for **Clearer**, **More concise**, **Warmer**, **More direct**, and **Keep my voice**.
+2. Let the user set audience/context and editing strength; default to conservative edits.
+3. Pass the current selection, necessary nearby context, and protected spans to the local model, not more of the document than required.
+4. Ask the model for a rewrite plus a short list of intended changes and any ambiguity; do not request a detector score.
+5. Run exact protected-span and document-structure checks locally; flag mismatches for review.
+6. Show the diff and preserve undo/history; require the user to accept substantive edits.
+7. Store only explicit, user-approved style preferences on device; make them inspectable and deletable.
+8. Test with synthetic fixtures for names, values, negation, uncertainty, citations, mixed prose, and interruption handling before using real drafts.
+
+This design matches the repository’s local-first approach, protected-fact checks, diff, and document history. It also bounds the ambition: a small local model may be effective at local edits and explicit tone controls without claiming to infer or reproduce an entire person.
+
+### 15.9 Example: understand “how they like it” without guessing
+
+Suppose a user selects **Warm and direct**, says the reader is a customer, and asks for clarity. The system should not infer the user’s identity from their draft. It can offer two revisions using those controls, explain the differences, and learn that the user chose the shorter version for this task. It should not permanently infer “this person always wants short emails” from one action. If the user explicitly says “remember that I prefer short, direct customer emails,” then store that preference in an inspectable profile.
+
+In other words, “know how they like it” should mean **ask, observe explicit feedback, remember only with permission, and make correction easy**. It should not mean secret authorship profiling, scraping private writing, or adopting a detector’s idea of what a human sounds like.
+
+---
+
+## 16. Conclusions
 
 The most defensible meaning of “humanize text” is **make a draft more effective for real people while keeping the writer’s meaning, agency, and responsibility intact**. That is a substantive editorial goal. It differs from changing surface statistics or trying to manufacture the appearance of human authorship.
 
@@ -649,6 +821,12 @@ Primary sources are linked directly. Publication status and scope are noted wher
 16. **Copyleaks Help Center.** “How does Copyleaks AI Detection work?” [https://help.copyleaks.com/s/article/HowdoesCopyleaksAIDetectionwork6813c298c8eed](https://help.copyleaks.com/s/article/HowdoesCopyleaksAIDetectionwork6813c298c8eed), and “AI Logic.” [https://docs.copyleaks.com/concepts/features/ai-logic/](https://docs.copyleaks.com/concepts/features/ai-logic/). Vendor descriptions of selected signals and explanatory features, not full disclosure of proprietary model internals.
 17. **Originality.ai.** “How Does AI Content Detection Work?” [https://originality.ai/blog/how-does-ai-content-detection-work](https://originality.ai/blog/how-does-ai-content-detection-work). Vendor-authored overview; its claims should be distinguished from independent detector evaluations.
 18. **OpenAI (2023).** “New AI classifier for indicating AI-written text.” [https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/](https://openai.com/index/new-ai-classifier-for-indicating-ai-written-text/). Original announcement includes the retirement notice for OpenAI’s experimental classifier and its specific evaluation limitations.
+
+19. **Jin, D., Jin, Z., Hu, Z., Vechtomova, O., & Mihalcea, R. (2022).** “Deep Learning for Text Style Transfer: A Survey.” *Computational Linguistics*, 48(1), 155–205. [https://doi.org/10.1162/coli_a_00426](https://doi.org/10.1162/coli_a_00426). Review of more than 100 papers; covers task definitions, methods, datasets, and evaluation challenges.
+20. **Reif, E., Ippolito, D., Yuan, A., Coenen, A., Callison-Burch, C., & Wei, J. (2022).** “A Recipe for Arbitrary Text Style Transfer with Large Language Models.” *Proceedings of ACL 2022*, 837–848. [https://aclanthology.org/2022.acl-short.94/](https://aclanthology.org/2022.acl-short.94/). Studies instruction-based style transfer and evaluates style strength, semantic preservation, and fluency.
+21. **Horvitz, Z., Patel, A., Singh, K., Callison-Burch, C., McKeown, K., & Yu, Z. (2024).** “TinyStyler: Efficient Few-Shot Text Style Transfer with Authorship Embeddings.” *Findings of EMNLP 2024*, 13376–13390. [https://aclanthology.org/2024.findings-emnlp.781/](https://aclanthology.org/2024.findings-emnlp.781/). Research system for few-shot style transfer; results apply to its evaluated data and tasks.
+22. **Wang, Z., Tripto, N. I., Park, S., Li, Z., & Zhou, J. (2025).** “Catch Me If You Can? Not Yet: LLMs Still Struggle to Imitate the Implicit Writing Styles of Everyday Authors.” *Findings of EMNLP 2025*. [https://aclanthology.org/2025.findings-emnlp.532/](https://aclanthology.org/2025.findings-emnlp.532/). Evaluates few-shot style adaptation across structured and informal genres; findings are dataset-, model-, and language-specific.
+23. **Liu, P., Wu, L., Wang, L., Guo, S., & Liu, Y. (2024).** “Step-by-Step: Controlling Arbitrary Style in Text with Large Language Models.” *Proceedings of LREC-COLING 2024*, 15285–15295. [https://aclanthology.org/2024.lrec-main.1328/](https://aclanthology.org/2024.lrec-main.1328/). Studies staged, local-span style editing and evaluates target style, content preservation, and fluency.
 
 ### Citation note
 
