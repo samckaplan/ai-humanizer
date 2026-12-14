@@ -38,6 +38,12 @@ See [desktop build and mock QA instructions](app/README.md). The repository also
 includes the [original model's standalone Python tools](humanizer/) and their
 tests. The desktop app is configured for loopback Ollama and the presets above.
 
+## Research
+
+See the [research report on human-centered text revision](docs/HUMANIZING_TEXT_RESEARCH_REPORT.md)
+for an evidence-based guide to preserving meaning and voice, evaluating rewrites,
+and understanding the limits of AI-writing detectors.
+
 ## Attribution
 
 Feather desktop integration derives from
